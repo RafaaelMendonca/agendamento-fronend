@@ -104,7 +104,7 @@ export const Booking = () => {
               </div>
             ) : (
               <>
-                <SlotSelector slots={slots ?? []} selected={slotStart} onSelect={setSlotStart} />
+                <SlotSelector slots={slots ?? []} selectedDate={date} selected={slotStart} onSelect={setSlotStart} />
                 {!slots?.length && (
                   <p style={{ color: 'var(--muted)', marginTop: 10 }}>
                     Nenhum horário disponível. Lembre que horários a &lt; 30min ou bloqueados por pendentes não aparecem.
