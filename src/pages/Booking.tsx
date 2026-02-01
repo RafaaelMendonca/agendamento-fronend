@@ -4,6 +4,7 @@ import { addHours, addDays } from 'date-fns'
 import { createBooking, getSlots, type Slot } from '../api/booking'
 import { SlotSelector } from '../components/SlotSelector'
 import { Loader2, CheckCircle } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
 
 const professionals = [
   { id: 'global', name: 'Equipe (padrão)' },
@@ -12,11 +13,13 @@ const professionals = [
 ]
 
 export const Booking = () => {
+  const { firstName, lastName, phone } = useAuth()
   const [professionalId, setProfessionalId] = useState(professionals[0].id)
   // Começamos por amanhã para evitar que o horário atual fique fora da janela (08-12 / 14-19) ou a regra de +30min.
   const [date, setDate] = useState(() => addDays(new Date(), 1).toISOString().slice(0, 10))
   const [slotStart, setSlotStart] = useState<string | undefined>()
-  const [customerId, setCustomerId] = useState('')
+  const defaultCustomer = [firstName, lastName].filter(Boolean).join(' ').trim() || phone || ''
+  const [customerId, setCustomerId] = useState(defaultCustomer)
   const [notes, setNotes] = useState('')
   const [success, setSuccess] = useState<string | null>(null)
   const [, setLastPing] = useState<{ ok: boolean; at: Date } | null>(null)
@@ -96,7 +99,12 @@ export const Booking = () => {
             </label>
             <label>
               Cliente / ID
-              <input value={customerId} onChange={(e) => setCustomerId(e.target.value)} placeholder="Nome ou ID do cliente" />
+              <input
+                value={customerId}
+                onChange={(e) => setCustomerId(e.target.value)}
+                placeholder="Nome ou ID do cliente"
+                readOnly={Boolean(defaultCustomer)}
+              />
             </label>
             <label>
               Observações

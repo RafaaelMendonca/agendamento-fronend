@@ -6,6 +6,8 @@ type AuthState = {
   token: string | null
   userId: string | null
   phone: string | null
+  firstName: string | null
+  lastName: string | null
 }
 
 type AuthContextValue = AuthState & {
@@ -22,18 +24,19 @@ const STORAGE_KEY = 'navalha.auth'
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [state, setState] = useState<AuthState>(() => {
     const saved = localStorage.getItem(STORAGE_KEY)
-    if (!saved) return { token: null, userId: null, phone: null }
+    if (!saved)
+      return { token: null, userId: null, phone: null, firstName: null, lastName: null }
     try {
       return JSON.parse(saved) as AuthState
     } catch {
-      return { token: null, userId: null, phone: null }
+      return { token: null, userId: null, phone: null, firstName: null, lastName: null }
     }
   })
 
   const mutation = useMutation({
     mutationFn: login,
     onSuccess: (data) => {
-      const next = { token: data.token, userId: data.user_id, phone: data.phone }
+      const next: AuthState = { token: data.token, userId: data.user_id, phone: data.phone, firstName: null, lastName: null }
       setState(next)
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
     },
@@ -42,12 +45,21 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const signupMutation = useMutation({
     mutationFn: signup,
     onSuccess: (_, variables) => {
+      const next: AuthState = {
+        token: null,
+        userId: null,
+        phone: variables.phone,
+        firstName: variables.first_name,
+        lastName: variables.last_name,
+      }
+      setState(next)
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
       mutation.mutate({ phone: variables.phone, password: variables.password })
     },
   })
 
   const logout = () => {
-    setState({ token: null, userId: null, phone: null })
+    setState({ token: null, userId: null, phone: null, firstName: null, lastName: null })
     localStorage.removeItem(STORAGE_KEY)
   }
 
