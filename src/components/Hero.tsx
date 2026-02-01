@@ -26,27 +26,6 @@ export const Hero = () => (
           <HeroChip icon={<ShieldHalf size={18} />} text="Pronto para produção" />
         </div>
       </div>
-      <div
-        className="card glass"
-        style={{
-          display: 'grid',
-          gap: 16,
-          alignContent: 'center',
-          minHeight: 280,
-          borderStyle: 'dashed',
-          borderColor: 'var(--border)',
-          textAlign: 'center',
-          color: 'var(--muted)',
-        }}
-      >
-        <div className="section-title" style={{ margin: 0, fontSize: '1.4rem' }}>
-          Espaço reservado para sua marca
-        </div>
-        <div>Adicione seu logo ou foto destaque da barbearia</div>
-        <Link to="/agendar" className="btn btn-secondary" style={{ justifySelf: 'center' }}>
-          Começar a agendar
-        </Link>
-      </div>
     </div>
   </section>
 )
