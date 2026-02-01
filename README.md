@@ -9,6 +9,7 @@ Frontend para o sistema de agendamento de barbearia, conectado à API local (`ht
 - `/confirmar` cliente cola o código do booking e confirma via `POST /booking/{id}/confirm`.
 - `/dashboard` lista horários ocupados e permite confirmar via `POST /booking/{id}/confirm`.
 - `/manutencao` executa `POST /maintenance/expire`.
+- Todas as rotas (exceto `/login`) exigem sessão ativa; sem token o usuário é redirecionado para `/login`.
 
 ## Tecnologias
 - React + Vite + TypeScript

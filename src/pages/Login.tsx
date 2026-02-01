@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { Lock, PhoneCall } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -13,21 +13,11 @@ export const Login = () => {
     loginUser(form)
   }
 
-  if (token) {
-    return (
-      <section style={{ padding: '48px 0' }}>
-        <div className="container card" style={{ display: 'grid', gap: 12 }}>
-          <div className="section-title" style={{ margin: 0 }}>
-            Você já está logado
-          </div>
-          <div className="section-subtitle" style={{ margin: 0 }}>Telefone: {phone}</div>
-          <button className="btn" type="button" onClick={() => navigate('/agendar')}>
-            Ir para agendar
-          </button>
-        </div>
-      </section>
-    )
-  }
+  useEffect(() => {
+    if (token) {
+      navigate('/agendar', { replace: true })
+    }
+  }, [token, navigate])
 
   return (
     <section style={{ padding: '48px 0' }}>
