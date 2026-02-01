@@ -28,9 +28,9 @@ export const Hero = () => (
       </div>
       <div className="card glass" style={{ display: 'grid', gap: 16 }}>
         <div className="pill">Quadro do dia</div>
-        <TimelineItem name="Lucas / Degradê" time="08:00 - 09:00" status="confirmado" />
-        <TimelineItem name="Caio / Navalhado" time="09:00 - 10:00" status="aguardando_confirmacao" />
-        <TimelineItem name="Rafa / Barba completa" time="11:00 - 12:00" status="confirmado" />
+        <TimelineItem name="Horário reservado" time="08:00 - 09:00" status="confirmado" />
+        <TimelineItem name="Pendente de confirmação" time="09:00 - 10:00" status="aguardando_confirmacao" />
+        <TimelineItem name="Horário reservado" time="11:00 - 12:00" status="confirmado" />
         <div
           style={{
             height: 120,
