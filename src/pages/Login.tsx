@@ -94,14 +94,37 @@ export const Login = () => {
             {loading ? 'Processando...' : mode === 'login' ? 'Entrar' : 'Criar conta'}
           </button>
           {error && <span style={{ color: '#ff9d9d' }}>{error}</span>}
-          <button
-            type="button"
-            className="btn btn-secondary"
-            style={{ width: '100%' }}
-            onClick={() => setMode((m) => (m === 'login' ? 'signup' : 'login'))}
-          >
-            {mode === 'login' ? 'Não tem conta? Cadastre-se' : 'Já tem conta? Entrar'}
-          </button>
+          <div style={{ textAlign: 'center', color: 'var(--muted)', marginTop: 6 }}>
+            {mode === 'login' ? (
+              <>
+                Não tem conta?{' '}
+                <a
+                  href="#signup"
+                  style={{ color: 'var(--accent)', cursor: 'pointer' }}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    setMode('signup')
+                  }}
+                >
+                  Cadastre-se
+                </a>
+              </>
+            ) : (
+              <>
+                Já tem conta?{' '}
+                <a
+                  href="#login"
+                  style={{ color: 'var(--accent)', cursor: 'pointer' }}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    setMode('login')
+                  }}
+                >
+                  Entrar
+                </a>
+              </>
+            )}
+          </div>
         </form>
       </div>
     </section>
