@@ -5,6 +5,7 @@ import { createBooking, getSlots, type Slot } from '../api/booking'
 import { SlotSelector } from '../components/SlotSelector'
 import { Loader2, CheckCircle } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { pendingKey } from '../utils/storage'
 
 const professionals = [
   { id: 'global', name: 'Equipe (padrão)' },
@@ -54,7 +55,7 @@ export const Booking = () => {
         start_time: slotStart,
         end_time: endTime,
       }
-      const storageKey = storageKeyForUser(userId, phone)
+      const storageKey = pendingKey(userId, phone)
       const existing = localStorage.getItem(storageKey)
       const list: typeof payload[] = existing ? JSON.parse(existing) : []
       localStorage.setItem(storageKey, JSON.stringify([payload, ...list].slice(0, 5)))
@@ -79,7 +80,6 @@ export const Booking = () => {
       notes,
     })
   }
-
   return (
     <section style={{ padding: '48px 0' }}>
       <div className="container grid" style={{ gap: 20 }}>
@@ -173,8 +173,4 @@ export const Booking = () => {
       </div>
     </section>
   )
-}
-
-function storageKeyForUser(userId?: string | null, phone?: string | null) {
-  return `navalha.pendingBookings:${userId ?? phone ?? 'anon'}`
 }

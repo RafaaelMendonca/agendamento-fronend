@@ -4,6 +4,7 @@ import { confirmBooking } from '../api/booking'
 import { CheckCircle2, Loader2 } from 'lucide-react'
 import { format } from 'date-fns'
 import { useAuth } from '../context/AuthContext'
+import { pendingKey } from '../utils/storage'
 
 type StoredBooking = {
   booking_id: string
@@ -17,7 +18,7 @@ export const Confirm = () => {
   const { userId, phone } = useAuth()
   const [pending, setPending] = useState<StoredBooking[]>([])
 
-  const storageKey = useMemo(() => `navalha.pendingBookings:${userId ?? phone ?? 'anon'}`, [userId, phone])
+  const storageKey = useMemo(() => pendingKey(userId, phone), [userId, phone])
 
   useEffect(() => {
     const stored = localStorage.getItem(storageKey)

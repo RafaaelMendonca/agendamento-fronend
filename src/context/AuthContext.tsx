@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { login, signup, type AuthPayload, type SignupPayload } from '../api/auth'
 import { fetchMe, type MeResponse } from '../api/me'
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { pendingKey } from '../utils/storage'
 
 type AuthState = {
   token: string | null
@@ -55,6 +56,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         firstName: persistedNames.firstName,
         lastName: persistedNames.lastName,
       }
+      // limpa pendências do usuário anterior
+      const prevKey = pendingKey(state.userId, state.phone)
+      localStorage.removeItem(prevKey)
       setState(next)
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
     },
@@ -70,6 +74,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         firstName: variables.first_name,
         lastName: variables.last_name,
       }
+      // limpa pendências do usuário anterior
+      const prevKey = pendingKey(state.userId, state.phone)
+      localStorage.removeItem(prevKey)
       setState(next)
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
       mutation.mutate({ phone: variables.phone, password: variables.password })
