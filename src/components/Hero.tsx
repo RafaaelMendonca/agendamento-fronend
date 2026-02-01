@@ -21,9 +21,9 @@ export const Hero = () => (
           </Link>
         </div>
         <div style={{ display: 'flex', gap: 12, marginTop: 18, flexWrap: 'wrap', color: 'var(--muted)' }}>
-          <HeroChip icon={<Clock3 size={18} />} text="Slots de 1h sem sobreposição" />
+          <HeroChip icon={<Clock3 size={18} />} text="Horários garantidos sem fila" />
           <HeroChip icon={<BadgeCheck size={18} />} text="Confirmação rápida" />
-          <HeroChip icon={<ShieldHalf size={18} />} text="Pronto para produção" />
+          <HeroChip icon={<ShieldHalf size={18} />} text="Pagamentos e confirmação seguras" />
         </div>
       </div>
     </div>
