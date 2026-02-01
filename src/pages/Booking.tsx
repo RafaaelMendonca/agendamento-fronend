@@ -6,9 +6,9 @@ import { SlotSelector } from '../components/SlotSelector'
 import { Loader2, CheckCircle } from 'lucide-react'
 
 const professionals = [
-  { id: 'barbeiro-1', name: 'Diego Torres' },
-  { id: 'barbeiro-2', name: 'Mara Souza' },
-  { id: 'barbeiro-3', name: 'Igor Pires' },
+  { id: 'global', name: 'Equipe (padrão)' },
+  { id: 'barbeiro-1', name: 'Barbeiro 1' },
+  { id: 'barbeiro-2', name: 'Barbeiro 2' },
 ]
 
 export const Booking = () => {
@@ -22,7 +22,7 @@ export const Booking = () => {
 
   const { data: slots, isLoading, refetch, isFetching, isError, error } = useQuery({
     queryKey: ['slots', professionalId, date],
-    queryFn: () => getSlots({ professional_id: professionalId, date }),
+    queryFn: () => getSlots({ professional_id: professionalId || 'global', date }),
   })
 
   const mutation = useMutation({
@@ -56,7 +56,7 @@ export const Booking = () => {
     if (!slotStart || !customerId) return
     mutation.mutate({
       customer_id: customerId,
-      professional_id: professionalId,
+      professional_id: professionalId || 'global',
       start_time: slotStart, // permanece sem timezone conforme resposta de /booking/slots
       end_time: endTime!,
       notes,
@@ -68,7 +68,7 @@ export const Booking = () => {
       <div className="container grid" style={{ gap: 20 }}>
         <div>
           <div className="section-title">Agendar horário</div>
-          <div className="section-subtitle">Selecione barbeiro, data e um slot de 1h livre.</div>
+          <div className="section-subtitle">Selecione profissional (opcional), data e um slot de 1h livre.</div>
         </div>
 
         <form className="card" onSubmit={handleSubmit} style={{ display: 'grid', gap: 18 }}>
