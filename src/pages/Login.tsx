@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom'
 export const Login = () => {
   const { loginUser, signupUser, loading, error, token } = useAuth()
   const [digits, setDigits] = useState('') // apenas números nacionais (sem +55)
-  const [form, setForm] = useState({ password: '' })
+  const [form, setForm] = useState({ password: '', first_name: '', last_name: '' })
   const inputRef = useRef<HTMLInputElement | null>(null)
   const navigate = useNavigate()
   const [mode, setMode] = useState<'login' | 'signup'>('login')
@@ -17,7 +17,7 @@ export const Login = () => {
     if (mode === 'login') {
       loginUser({ phone: e164, password: form.password })
     } else {
-      signupUser({ phone: e164, password: form.password })
+      signupUser({ phone: e164, password: form.password, first_name: form.first_name, last_name: form.last_name })
     }
   }
 
@@ -59,6 +59,30 @@ export const Login = () => {
           </div>
         </div>
         <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 12 }}>
+          {mode === 'signup' && (
+            <>
+              <label>
+                Nome
+                <input
+                  className="input-lg"
+                  value={form.first_name}
+                  onChange={(e) => setForm((p) => ({ ...p, first_name: e.target.value }))}
+                  required
+                  placeholder="Seu primeiro nome"
+                />
+              </label>
+              <label>
+                Sobrenome
+                <input
+                  className="input-lg"
+                  value={form.last_name}
+                  onChange={(e) => setForm((p) => ({ ...p, last_name: e.target.value }))}
+                  required
+                  placeholder="Seu sobrenome"
+                />
+              </label>
+            </>
+          )}
           <label>
             Telefone
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -92,7 +116,12 @@ export const Login = () => {
               placeholder="Sua senha"
             />
           </label>
-          <button className="btn btn-lg" type="submit" disabled={loading || !digits} style={{ width: '100%' }}>
+          <button
+            className="btn btn-lg"
+            type="submit"
+            disabled={loading || !digits || (mode === 'signup' && (!form.first_name || !form.last_name))}
+            style={{ width: '100%' }}
+          >
             {loading ? 'Processando...' : mode === 'login' ? 'Entrar' : 'Criar conta'}
           </button>
           {error && <span style={{ color: '#ff9d9d' }}>{error}</span>}

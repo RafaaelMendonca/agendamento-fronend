@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { login, signup, type AuthPayload } from '../api/auth'
+import { login, signup, type AuthPayload, type SignupPayload } from '../api/auth'
 import { useMutation } from '@tanstack/react-query'
 
 type AuthState = {
@@ -10,7 +10,7 @@ type AuthState = {
 
 type AuthContextValue = AuthState & {
   loginUser: (payload: AuthPayload) => void
-  signupUser: (payload: AuthPayload) => void
+  signupUser: (payload: SignupPayload) => void
   logout: () => void
   loading: boolean
   error: string | null
@@ -42,7 +42,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const signupMutation = useMutation({
     mutationFn: signup,
     onSuccess: (_, variables) => {
-      mutation.mutate(variables)
+      mutation.mutate({ phone: variables.phone, password: variables.password })
     },
   })
 
@@ -61,7 +61,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     () => ({
       ...state,
       loginUser: (payload: AuthPayload) => mutation.mutate(payload),
-      signupUser: (payload: AuthPayload) => signupMutation.mutate(payload),
+      signupUser: (payload: SignupPayload) => signupMutation.mutate(payload),
       logout,
       loading: mutation.isPending || signupMutation.isPending,
       error:
