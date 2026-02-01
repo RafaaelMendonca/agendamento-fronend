@@ -33,8 +33,6 @@ export const Navbar = () => {
           <NavLink to="/" active={pathname === '/'} label="Início" />
           <NavLink to="/agendar" active={pathname === '/agendar'} label="Agendar" />
           <NavLink to="/confirmar" active={pathname === '/confirmar'} label="Confirmar" />
-          <NavLink to="/dashboard" active={pathname === '/dashboard'} label="Dashboard" />
-          <NavLink to="/manutencao" active={pathname === '/manutencao'} label="Manutenção" />
           <Link to="/agendar" className="btn" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
             <CalendarClock size={18} /> Agendar agora
           </Link>

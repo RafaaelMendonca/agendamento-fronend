@@ -16,8 +16,8 @@ export const Hero = () => (
           <Link to="/agendar" className="btn">
             Agendar agora
           </Link>
-          <Link to="/dashboard" className="btn btn-secondary">
-            Ver dashboard
+          <Link to="/confirmar" className="btn btn-secondary">
+            Confirmar agendamento
           </Link>
         </div>
         <div style={{ display: 'flex', gap: 12, marginTop: 18, flexWrap: 'wrap', color: 'var(--muted)' }}>

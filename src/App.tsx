@@ -1,8 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Home } from './pages/Home'
 import { Booking } from './pages/Booking'
-import { Dashboard } from './pages/Dashboard'
-import { Maintenance } from './pages/Maintenance'
 import { Confirm } from './pages/Confirm'
 import { Login } from './pages/Login'
 import { useAuth } from './context/AuthContext'
@@ -34,22 +32,6 @@ function App() {
             }
           />
           <Route path="/login" element={<Login />} />
-          <Route
-            path="/dashboard"
-            element={
-              <RequireAuth>
-                <Dashboard />
-              </RequireAuth>
-            }
-          />
-          <Route
-            path="/manutencao"
-            element={
-              <RequireAuth>
-                <Maintenance />
-              </RequireAuth>
-            }
-          />
           <Route path="*" element={<Navigate to={useAuth().token ? '/' : '/login'} />} />
         </Routes>
       </main>

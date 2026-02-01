@@ -31,6 +31,14 @@ export const Booking = () => {
       setSuccess(`Agendamento criado (${data.state}). ID: ${data.booking_id}`)
       setSlotStart(undefined)
       refetch()
+      const payload = {
+        booking_id: data.booking_id,
+        professional_id: professionalId,
+        date,
+        start_time: slotStart,
+        end_time: endTime,
+      }
+      localStorage.setItem('navalha.lastBooking', JSON.stringify(payload))
     },
   })
 
