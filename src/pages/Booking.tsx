@@ -36,7 +36,10 @@ export const Booking = () => {
     },
   })
 
-  const endTime = useMemo(() => (slotStart ? formatISO(addHours(parseISO(slotStart), 1)) : undefined), [slotStart])
+  const endTime = useMemo(
+    () => (slotStart ? format(addHours(parseISO(slotStart), 1), "yyyy-MM-dd'T'HH:mm:ss") : undefined),
+    [slotStart]
+  )
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -44,7 +47,7 @@ export const Booking = () => {
     mutation.mutate({
       customer_id: customerId,
       professional_id: professionalId,
-      start_time: slotStart,
+      start_time: slotStart, // permanece sem timezone conforme resposta de /booking/slots
       end_time: endTime!,
       notes,
     })
