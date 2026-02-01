@@ -3,16 +3,17 @@ main {
 }
 
 .hero {
-  padding: 64px 0 48px;
+  padding: 64px 0 72px;
   display: grid;
   gap: 32px;
   align-items: center;
+  min-height: 70vh;
 }
 
 .hero-grid {
   display: grid;
   gap: 24px;
-  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-columns: 1fr;
 }
 
 .hero-card {
