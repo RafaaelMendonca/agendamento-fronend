@@ -1,8 +1,11 @@
 import axios from 'axios'
 
-// Em dev usamos proxy do Vite (/api -> http://localhost:7071).
-// Em prod, defina VITE_API_BASE (ex.: https://sua-func.azurewebsites.net/api).
-const baseURL = import.meta.env.VITE_API_BASE ?? '/api'
+// Base da API:
+// - Se VITE_API_BASE estiver definido, usa-o.
+// - Em localhost, cai para http://localhost:7071/api (Func local).
+// - Caso contrário, tenta /api (quando há proxy ou path no mesmo domínio).
+const fallbackLocal = typeof window !== 'undefined' && window.location.hostname === 'localhost'
+const baseURL = import.meta.env.VITE_API_BASE ?? (fallbackLocal ? 'http://localhost:7071/api' : '/api')
 
 export const api = axios.create({
   baseURL,
