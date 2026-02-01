@@ -18,6 +18,7 @@ export const Confirm = () => {
   const { userId, phone } = useAuth()
   const [pending, setPending] = useState<StoredBooking[]>([])
   const [cancelTarget, setCancelTarget] = useState<StoredBooking | null>(null)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   const storageKey = useMemo(() => pendingKey(userId, phone), [userId, phone])
 
@@ -35,17 +36,22 @@ export const Confirm = () => {
   const mutation = useMutation({
     mutationFn: (id: string) => confirmBooking(id),
     onSuccess: (_, id) => {
+      setErrorMsg(null)
       setPending((prev) => {
         const next = prev.filter((p) => p.booking_id !== id)
         localStorage.setItem(storageKey, JSON.stringify(next))
         return next
       })
     },
+    onError: () => {
+      setErrorMsg('Não foi possível confirmar agora. Tente novamente.')
+    },
   })
 
   const cancelMutation = useMutation({
     mutationFn: (id: string) => cancelBooking(id),
     onSuccess: (_, id) => {
+      setErrorMsg(null)
       setPending((prev) => {
         const next = prev.filter((p) => p.booking_id !== id)
         localStorage.setItem(storageKey, JSON.stringify(next))
@@ -53,7 +59,20 @@ export const Confirm = () => {
       })
       setCancelTarget(null)
     },
+    onError: () => {
+      setErrorMsg('Não foi possível cancelar agora. Tente novamente.')
+      setCancelTarget(null)
+    },
   })
+
+  const handleConfirm = (id: string) => {
+    mutation.mutate(id)
+  }
+
+  const handleCancel = (item: StoredBooking) => {
+    setCancelTarget(null)
+    cancelMutation.mutate(item.booking_id)
+  }
 
   if (!pending.length) {
     return (
@@ -94,20 +113,20 @@ export const Confirm = () => {
                 <div><strong>ID:</strong> {item.booking_id}</div>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   <button
-                    className="btn"
+                    className="btn btn-green"
                     type="button"
-                    onClick={() => mutation.mutate(item.booking_id)}
-                    disabled={mutation.isPending}
+                    onClick={() => handleConfirm(item.booking_id)}
+                    disabled={mutation.isPending || cancelMutation.isPending}
                     style={{ display: 'inline-flex', alignItems: 'center', gap: 8, width: 'fit-content' }}
                   >
                     {isThisPending ? <Loader2 className="spin" size={18} /> : <CheckCircle2 size={18} />}
                     Confirmar
                   </button>
                   <button
-                    className="btn btn-secondary"
+                    className="btn btn-red"
                     type="button"
                     onClick={() => setCancelTarget(item)}
-                    disabled={cancelMutation.isPending}
+                    disabled={cancelMutation.isPending || mutation.isPending}
                     style={{ display: 'inline-flex', alignItems: 'center', gap: 8, width: 'fit-content' }}
                   >
                     <XCircle size={18} /> Cancelar
@@ -118,15 +137,14 @@ export const Confirm = () => {
           })}
         </div>
 
-        {mutation.isError && <span style={{ color: '#ff9d9d' }}>Não foi possível confirmar agora. Tente novamente.</span>}
-        {cancelMutation.isError && <span style={{ color: '#ff9d9d' }}>Não foi possível cancelar agora. Tente novamente.</span>}
+        {errorMsg && <span style={{ color: '#ff9d9d' }}>{errorMsg}</span>}
         {mutation.isSuccess && pending.length === 0 && (
           <span style={{ color: 'var(--accent-2)' }}>Todos os agendamentos foram confirmados.</span>
         )}
       </div>
 
       {cancelTarget && (
-        <Modal onClose={() => setCancelTarget(null)} onConfirm={() => cancelMutation.mutate(cancelTarget.booking_id)}>
+        <Modal onClose={() => setCancelTarget(null)} onConfirm={() => handleCancel(cancelTarget)}>
           <div style={{ display: 'grid', gap: 10 }}>
             <div className="section-title" style={{ margin: 0, fontSize: '1.2rem' }}>
               Cancelar agendamento?
@@ -139,7 +157,7 @@ export const Confirm = () => {
               <button className="btn btn-secondary" type="button" onClick={() => setCancelTarget(null)}>
                 Manter
               </button>
-              <button className="btn" type="button" onClick={() => cancelMutation.mutate(cancelTarget.booking_id)}>
+              <button className="btn btn-red" type="button" onClick={() => handleCancel(cancelTarget)}>
                 Excluir
               </button>
             </div>

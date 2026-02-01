@@ -165,6 +165,42 @@ main {
   box-shadow: var(--shadow);
 }
 
+.btn {
+  cursor: pointer;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-weight: 600;
+  color: #0e0e0b;
+  background: linear-gradient(120deg, var(--accent), #ffcf6a);
+  box-shadow: 0 12px 30px rgba(243, 178, 58, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 36px rgba(243, 178, 58, 0.4);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.btn-green {
+  background: linear-gradient(120deg, #6fb08f, #7ed8ab);
+  color: #0e0e0b;
+  box-shadow: 0 12px 30px rgba(111, 176, 143, 0.35);
+}
+
+.btn-red {
+  background: linear-gradient(120deg, #ff6b6b, #ff8a8a);
+  color: #0e0e0b;
+  box-shadow: 0 12px 30px rgba(255, 107, 107, 0.35);
+}
+
 .form-grid {
   display: grid;
   gap: 12px;

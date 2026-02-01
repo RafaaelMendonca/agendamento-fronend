@@ -19,7 +19,7 @@ export const Booking = () => {
   // Começamos por amanhã para evitar que o horário atual fique fora da janela (08-12 / 14-19) ou a regra de +30min.
   const [date, setDate] = useState(() => addDays(new Date(), 1).toISOString().slice(0, 10))
   const [slotStart, setSlotStart] = useState<string | undefined>()
-  const defaultCustomer = [firstName, lastName].filter(Boolean).join(' ').trim() || phone || ''
+  const defaultCustomer = [firstName, lastName].filter(Boolean).join(' ').trim() || phone || userId || ''
   const [customerId, setCustomerId] = useState(defaultCustomer)
 
   useEffect(() => {
@@ -71,9 +71,10 @@ export const Booking = () => {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
-    if (!slotStart || !customerId) return
+    const customer = [firstName, lastName].filter(Boolean).join(' ').trim() || phone || userId || customerId
+    if (!slotStart || !customer) return
     mutation.mutate({
-      customer_id: customerId,
+      customer_id: customer,
       professional_id: professionalId || 'global',
       start_time: slotStart, // permanece sem timezone conforme resposta de /booking/slots
       end_time: endTime!,
@@ -109,8 +110,12 @@ export const Booking = () => {
               <input
                 value={customerId}
                 onChange={(e) => setCustomerId(e.target.value)}
-                placeholder="Nome ou ID do cliente"
+                placeholder="Nome completo"
+                readOnly
               />
+              <small style={{ color: 'var(--muted)' }}>
+                Usamos seu nome/sessão para que só você confirme ou cancele.
+              </small>
             </label>
             <label>
               Observações
