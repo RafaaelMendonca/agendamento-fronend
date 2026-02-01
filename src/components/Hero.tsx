@@ -36,5 +36,3 @@ const HeroChip = ({ icon, text }: { icon: ReactNode; text: string }) => (
     {text}
   </div>
 )
-
-const TimelineItem = () => null

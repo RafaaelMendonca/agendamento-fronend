@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { Lock, PhoneCall } from 'lucide-react'
+import { PhoneCall } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 export const Login = () => {
-  const { loginUser, loading, error, token, phone } = useAuth()
+  const { loginUser, loading, error, token } = useAuth()
   const [digits, setDigits] = useState('') // apenas números nacionais (sem +55)
   const [form, setForm] = useState({ password: '' })
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -34,13 +34,6 @@ export const Login = () => {
       const pos = caretPos(nextDigits)
       el.setSelectionRange(pos, pos)
     })
-  }
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' || e.key === 'Delete') {
-      e.preventDefault()
-      setDigits((prev) => prev.slice(0, -1))
-    }
   }
 
   useEffect(() => {
