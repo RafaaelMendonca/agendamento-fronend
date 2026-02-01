@@ -5,12 +5,13 @@ import { useNavigate } from 'react-router-dom'
 
 export const Login = () => {
   const { loginUser, loading, error, token, phone } = useAuth()
-  const [form, setForm] = useState({ phone: '+55 (__) _____-____', password: '' })
+  const [digits, setDigits] = useState('') // apenas números (sem +55)
+  const [form, setForm] = useState({ password: '' })
   const navigate = useNavigate()
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    const e164 = toE164(form.phone)
+    const e164 = toE164(digits)
     loginUser({ phone: e164, password: form.password })
   }
 
@@ -37,10 +38,10 @@ export const Login = () => {
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               <PhoneCall size={18} color="var(--muted)" />
               <input
-                value={form.phone}
+                value={formatPhone(digits)}
                 onChange={(e) => {
-                  const formatted = formatPhone(e.target.value)
-                  setForm((p) => ({ ...p, phone: formatted }))
+                  const onlyDigits = e.target.value.replace(/\D/g, '').slice(0, 11) // DDD + 9
+                  setDigits(onlyDigits)
                 }}
                 required
                 placeholder="+55 (__) _____-____"
@@ -69,20 +70,16 @@ export const Login = () => {
   )
 }
 
-function formatPhone(input: string) {
-  const digits = input.replace(/\D/g, '').slice(0, 13) // 2 país + 2 DDD + 9 número
-  const withoutCountry = digits.startsWith('55') ? digits.slice(2) : digits
-  const ddd = (withoutCountry + '  ').slice(0, 2)
-  const number = (withoutCountry.slice(2) + '_________').slice(0, 9)
-
-  const first = number.slice(0, 5)
-  const last = number.slice(5, 9)
-
+function formatPhone(digits: string) {
+  const padded = (digits + '___________').slice(0, 11)
+  const ddd = padded.slice(0, 2)
+  const first = padded.slice(2, 7)
+  const last = padded.slice(7, 11)
   return `+55 (${ddd}) ${first}-${last}`
 }
 
-function toE164(masked: string) {
-  const digits = masked.replace(/\D/g, '').slice(-11) // keep last 11 after country
-  const withCountry = digits.startsWith('55') ? digits : `55${digits}`
-  return `+${withCountry}`
+function toE164(digits: string) {
+  const cleaned = digits.replace(/\D/g, '')
+  const normalized = cleaned.startsWith('55') ? cleaned : `55${cleaned}`
+  return `+${normalized}`
 }
