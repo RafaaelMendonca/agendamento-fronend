@@ -38,7 +38,9 @@ export const Booking = () => {
         start_time: slotStart,
         end_time: endTime,
       }
-      localStorage.setItem('navalha.lastBooking', JSON.stringify(payload))
+      const existing = localStorage.getItem('navalha.pendingBookings')
+      const list: typeof payload[] = existing ? JSON.parse(existing) : []
+      localStorage.setItem('navalha.pendingBookings', JSON.stringify([payload, ...list].slice(0, 5)))
     },
   })
 

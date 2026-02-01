@@ -13,74 +13,86 @@ type StoredBooking = {
 }
 
 export const Confirm = () => {
-  const [lastBooking, setLastBooking] = useState<StoredBooking | null>(null)
+  const [pending, setPending] = useState<StoredBooking[]>([])
 
   useEffect(() => {
-    const stored = localStorage.getItem('navalha.lastBooking')
+    const stored = localStorage.getItem('navalha.pendingBookings')
     if (stored) {
       try {
-        setLastBooking(JSON.parse(stored))
+        setPending(JSON.parse(stored))
       } catch {
-        setLastBooking(null)
+        setPending([])
       }
     }
   }, [])
 
   const mutation = useMutation({
     mutationFn: (id: string) => confirmBooking(id),
-    onSuccess: () => {
-      localStorage.removeItem('navalha.lastBooking')
+    onSuccess: (_, id) => {
+      setPending((prev) => {
+        const next = prev.filter((p) => p.booking_id !== id)
+        localStorage.setItem('navalha.pendingBookings', JSON.stringify(next))
+        return next
+      })
     },
   })
 
-  if (!lastBooking) {
+  if (!pending.length) {
     return (
       <section style={{ padding: '48px 0' }}>
         <div className="container card" style={{ display: 'grid', gap: 12 }}>
           <div className="section-title" style={{ margin: 0 }}>
-            Nenhum agendamento recente
+            Nenhum agendamento pendente
           </div>
           <div className="section-subtitle" style={{ margin: 0 }}>
-            Faça um agendamento para confirmar em seguida.
+            Agende um horário para confirmar em seguida.
           </div>
         </div>
       </section>
     )
   }
 
-  const formattedHour = `${format(new Date(lastBooking.start_time), 'dd/MM')} · ${format(
-    new Date(lastBooking.start_time),
-    'HH:mm'
-  )}`
-
   return (
     <section style={{ padding: '48px 0' }}>
       <div className="container card" style={{ display: 'grid', gap: 14 }}>
         <div className="section-title" style={{ margin: 0 }}>
-          Confirmar agendamento
+          Confirmar agendamentos
         </div>
         <div className="section-subtitle" style={{ margin: 0 }}>
-          Revise os dados abaixo e confirme.
+          Toque em confirmar para cada agendamento abaixo. Após confirmar, ele some da lista.
         </div>
 
-        <div className="glass" style={{ display: 'grid', gap: 6 }}>
-          <div><strong>Profissional:</strong> {lastBooking.professional_id}</div>
-          <div><strong>Data/Hora:</strong> {formattedHour}</div>
-          <div><strong>ID:</strong> {lastBooking.booking_id}</div>
+        <div className="grid" style={{ gap: 10 }}>
+          {pending.map((item) => {
+            const formattedHour = `${format(new Date(item.start_time), 'dd/MM')} · ${format(
+              new Date(item.start_time),
+              'HH:mm'
+            )}`
+            const isThisPending = mutation.variables === item.booking_id && mutation.isPending
+            return (
+              <div key={item.booking_id} className="glass" style={{ display: 'grid', gap: 6, alignItems: 'center' }}>
+                <div><strong>Profissional:</strong> {item.professional_id}</div>
+                <div><strong>Data/Hora:</strong> {formattedHour}</div>
+                <div><strong>ID:</strong> {item.booking_id}</div>
+                <button
+                  className="btn"
+                  type="button"
+                  onClick={() => mutation.mutate(item.booking_id)}
+                  disabled={mutation.isPending}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, width: 'fit-content' }}
+                >
+                  {isThisPending ? <Loader2 className="spin" size={18} /> : <CheckCircle2 size={18} />}
+                  Confirmar
+                </button>
+              </div>
+            )
+          })}
         </div>
 
-        <button
-          className="btn"
-          type="button"
-          onClick={() => mutation.mutate(lastBooking.booking_id)}
-          disabled={mutation.isPending}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
-        >
-          {mutation.isPending ? <Loader2 className="spin" size={18} /> : <CheckCircle2 size={18} />}
-          Confirmar
-        </button>
-        {mutation.isSuccess && <span style={{ color: 'var(--accent-2)' }}>Agendamento confirmado!</span>}
         {mutation.isError && <span style={{ color: '#ff9d9d' }}>Não foi possível confirmar agora. Tente novamente.</span>}
+        {mutation.isSuccess && pending.length === 0 && (
+          <span style={{ color: 'var(--accent-2)' }}>Todos os agendamentos foram confirmados.</span>
+        )}
       </div>
     </section>
   )
