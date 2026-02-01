@@ -15,6 +15,13 @@ export const Login = () => {
     loginUser({ phone: e164, password: form.password })
   }
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' || e.key === 'Delete') {
+      e.preventDefault()
+      setDigits((prev) => prev.slice(0, -1))
+    }
+  }
+
   useEffect(() => {
     if (token) {
       navigate('/agendar', { replace: true })
@@ -38,17 +45,17 @@ export const Login = () => {
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
               <PhoneCall size={18} color="var(--muted)" />
               <input
-                value={formatPhone(digits)}
+                value={digits ? formatPhone(digits) : ''}
                 onChange={(e) => {
                   const raw = e.target.value.replace(/\D/g, '')
                   const withoutCountry = raw.replace(/^55/, '')
                   const onlyDigits = withoutCountry.slice(0, 11) // DDD + 9
                   setDigits(onlyDigits)
                 }}
+                onKeyDown={handleKeyDown}
                 required
                 placeholder="+55 (__) _____-____"
                 inputMode="numeric"
-                style={{ fontFamily: 'monospace' }}
               />
             </div>
           </label>
@@ -82,5 +89,5 @@ function formatPhone(nationalDigits: string) {
 
 function toE164(nationalDigits: string) {
   const cleaned = nationalDigits.replace(/\D/g, '').slice(0, 11)
-  return `+55${cleaned}`
+  return cleaned ? `+55${cleaned}` : ''
 }
