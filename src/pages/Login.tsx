@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 
 export const Login = () => {
   const { loginUser, loading, error, token, phone } = useAuth()
-  const [digits, setDigits] = useState('') // apenas números (sem +55)
+  const [digits, setDigits] = useState('') // apenas números nacionais (sem +55)
   const [form, setForm] = useState({ password: '' })
   const navigate = useNavigate()
 
@@ -40,7 +40,9 @@ export const Login = () => {
               <input
                 value={formatPhone(digits)}
                 onChange={(e) => {
-                  const onlyDigits = e.target.value.replace(/\D/g, '').slice(0, 11) // DDD + 9
+                  const raw = e.target.value.replace(/\D/g, '')
+                  const withoutCountry = raw.replace(/^55/, '')
+                  const onlyDigits = withoutCountry.slice(0, 11) // DDD + 9
                   setDigits(onlyDigits)
                 }}
                 required
@@ -70,16 +72,15 @@ export const Login = () => {
   )
 }
 
-function formatPhone(digits: string) {
-  const padded = (digits + '___________').slice(0, 11)
+function formatPhone(nationalDigits: string) {
+  const padded = (nationalDigits + '___________').slice(0, 11)
   const ddd = padded.slice(0, 2)
   const first = padded.slice(2, 7)
   const last = padded.slice(7, 11)
   return `+55 (${ddd}) ${first}-${last}`
 }
 
-function toE164(digits: string) {
-  const cleaned = digits.replace(/\D/g, '')
-  const normalized = cleaned.startsWith('55') ? cleaned : `55${cleaned}`
-  return `+${normalized}`
+function toE164(nationalDigits: string) {
+  const cleaned = nationalDigits.replace(/\D/g, '').slice(0, 11)
+  return `+55${cleaned}`
 }
