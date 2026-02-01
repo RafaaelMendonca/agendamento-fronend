@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { addHours, addDays, formatISO, parseISO, format } from 'date-fns'
+import { addHours, addDays, formatISO, parseISO } from 'date-fns'
 import { createBooking, getSlots } from '../api/booking'
 import { SlotSelector } from '../components/SlotSelector'
 import { Loader2, CheckCircle } from 'lucide-react'
@@ -20,11 +20,9 @@ export const Booking = () => {
   const [notes, setNotes] = useState('')
   const [success, setSuccess] = useState<string | null>(null)
 
-  const dayWithOffset = format(new Date(`${date}T00:00:00`), "yyyy-MM-dd'T'HH:mm:ssxxx")
-
   const { data: slots, isLoading, refetch, isFetching, isError } = useQuery({
-    queryKey: ['slots', professionalId, dayWithOffset],
-    queryFn: () => getSlots({ professional_id: professionalId, date: dayWithOffset }),
+    queryKey: ['slots', professionalId, date],
+    queryFn: () => getSlots({ professional_id: professionalId, date }),
   })
 
   const mutation = useMutation({
@@ -37,7 +35,7 @@ export const Booking = () => {
   })
 
   const endTime = useMemo(
-    () => (slotStart ? format(addHours(parseISO(slotStart), 1), "yyyy-MM-dd'T'HH:mm:ss") : undefined),
+    () => (slotStart ? formatISO(addHours(parseISO(slotStart), 1)).split('.')[0] : undefined),
     [slotStart]
   )
 

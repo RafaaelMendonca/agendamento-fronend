@@ -15,7 +15,7 @@ Frontend para o sistema de agendamento de barbearia, conectado à API local (`ht
 
 ## Variáveis
 - `VITE_API_BASE` (opcional): base da API; default `/api` (usa proxy do Vite em dev). Em produção, aponte para sua Function App, ex.: `https://minha-func.azurewebsites.net/api`.
-- O front envia `date` com timezone (ex.: `2026-02-02T00:00:00-03:00`) para alinhar com a normalização descrita em `/booking/slots`.
+- O front envia `date` como `YYYY-MM-DD` (sem timezone), conforme aceito em `/booking/slots`; os horários são retornados pela API já na grade correta (08–12 / 14–19, UTC).
 
 ## Scripts
 - `npm run dev` — ambiente de desenvolvimento.
