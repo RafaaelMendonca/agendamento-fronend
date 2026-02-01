@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { addHours, addDays, formatISO } from 'date-fns'
+import { addHours, addDays, formatISO, parseISO } from 'date-fns'
 import { createBooking, getSlots } from '../api/booking'
 import { SlotSelector } from '../components/SlotSelector'
 import { Loader2, CheckCircle } from 'lucide-react'
@@ -34,7 +34,7 @@ export const Booking = () => {
     },
   })
 
-  const endTime = useMemo(() => (slotStart ? formatISO(addHours(new Date(slotStart), 1)) : undefined), [slotStart])
+  const endTime = useMemo(() => (slotStart ? formatISO(addHours(parseISO(slotStart), 1)) : undefined), [slotStart])
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -70,7 +70,7 @@ export const Booking = () => {
             </label>
             <label>
               Data (UTC)
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              <input type="date" value={date} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} />
             </label>
             <label>
               Cliente / ID
