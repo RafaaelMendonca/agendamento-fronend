@@ -94,6 +94,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setState((prev) => {
         const next = {
           ...prev,
+          userId: data.user_id ?? prev.userId,
           phone: data.phone ?? prev.phone,
           firstName: data.first_name ?? prev.firstName,
           lastName: data.last_name ?? prev.lastName,

@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { confirmBooking } from '../api/booking'
 import { CheckCircle2, Loader2 } from 'lucide-react'
 import { format } from 'date-fns'
+import { useAuth } from '../context/AuthContext'
 
 type StoredBooking = {
   booking_id: string
@@ -13,10 +14,13 @@ type StoredBooking = {
 }
 
 export const Confirm = () => {
+  const { userId, phone } = useAuth()
   const [pending, setPending] = useState<StoredBooking[]>([])
 
+  const storageKey = useMemo(() => `navalha.pendingBookings:${userId ?? phone ?? 'anon'}`, [userId, phone])
+
   useEffect(() => {
-    const stored = localStorage.getItem('navalha.pendingBookings')
+    const stored = localStorage.getItem(storageKey)
     if (stored) {
       try {
         setPending(JSON.parse(stored))
@@ -24,14 +28,14 @@ export const Confirm = () => {
         setPending([])
       }
     }
-  }, [])
+  }, [storageKey])
 
   const mutation = useMutation({
     mutationFn: (id: string) => confirmBooking(id),
     onSuccess: (_, id) => {
       setPending((prev) => {
         const next = prev.filter((p) => p.booking_id !== id)
-        localStorage.setItem('navalha.pendingBookings', JSON.stringify(next))
+        localStorage.setItem(storageKey, JSON.stringify(next))
         return next
       })
     },

@@ -13,13 +13,19 @@ const professionals = [
 ]
 
 export const Booking = () => {
-  const { firstName, lastName, phone } = useAuth()
+  const { firstName, lastName, phone, userId } = useAuth()
   const [professionalId, setProfessionalId] = useState(professionals[0].id)
   // Começamos por amanhã para evitar que o horário atual fique fora da janela (08-12 / 14-19) ou a regra de +30min.
   const [date, setDate] = useState(() => addDays(new Date(), 1).toISOString().slice(0, 10))
   const [slotStart, setSlotStart] = useState<string | undefined>()
   const defaultCustomer = [firstName, lastName].filter(Boolean).join(' ').trim() || phone || ''
   const [customerId, setCustomerId] = useState(defaultCustomer)
+
+  useEffect(() => {
+    if (defaultCustomer) {
+      setCustomerId(defaultCustomer)
+    }
+  }, [defaultCustomer])
   const [notes, setNotes] = useState('')
   const [success, setSuccess] = useState<string | null>(null)
   const [, setLastPing] = useState<{ ok: boolean; at: Date } | null>(null)
@@ -48,9 +54,10 @@ export const Booking = () => {
         start_time: slotStart,
         end_time: endTime,
       }
-      const existing = localStorage.getItem('navalha.pendingBookings')
+      const storageKey = storageKeyForUser(userId, phone)
+      const existing = localStorage.getItem(storageKey)
       const list: typeof payload[] = existing ? JSON.parse(existing) : []
-      localStorage.setItem('navalha.pendingBookings', JSON.stringify([payload, ...list].slice(0, 5)))
+      localStorage.setItem(storageKey, JSON.stringify([payload, ...list].slice(0, 5)))
     },
   })
 
@@ -103,7 +110,6 @@ export const Booking = () => {
                 value={customerId}
                 onChange={(e) => setCustomerId(e.target.value)}
                 placeholder="Nome ou ID do cliente"
-                readOnly={Boolean(defaultCustomer)}
               />
             </label>
             <label>
@@ -167,4 +173,8 @@ export const Booking = () => {
       </div>
     </section>
   )
+}
+
+function storageKeyForUser(userId?: string | null, phone?: string | null) {
+  return `navalha.pendingBookings:${userId ?? phone ?? 'anon'}`
 }
