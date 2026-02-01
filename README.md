@@ -5,6 +5,8 @@ Frontend para o sistema de agendamento de barbearia, conectado à API local (`ht
 ## Rotas principais
 - `/` landing com serviços e CTA.
 - `/agendar` wizard de agendamento: seleciona profissional, data, slot de 1h e cria booking via `POST /booking`.
+- `/login` autenticação por telefone/senha; token persiste em `localStorage` e é enviado no header `Authorization`.
+- `/confirmar` cliente cola o código do booking e confirma via `POST /booking/{id}/confirm`.
 - `/dashboard` lista horários ocupados e permite confirmar via `POST /booking/{id}/confirm`.
 - `/manutencao` executa `POST /maintenance/expire`.
 

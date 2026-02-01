@@ -1,8 +1,10 @@
 import { Link, useLocation } from 'react-router-dom'
 import { Scissors, CalendarClock } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
 
 export const Navbar = () => {
   const { pathname } = useLocation()
+  const { token, phone, logout } = useAuth()
   return (
     <header style={{ borderBottom: '1px solid var(--border)', backdropFilter: 'blur(10px)' }}>
       <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 0' }}>
@@ -36,6 +38,18 @@ export const Navbar = () => {
           <Link to="/agendar" className="btn" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
             <CalendarClock size={18} /> Agendar agora
           </Link>
+          {token ? (
+            <button
+              className="btn btn-secondary"
+              style={{ borderRadius: 10, paddingInline: 12 }}
+              onClick={logout}
+              title={phone ?? 'Sair'}
+            >
+              Sair
+            </button>
+          ) : (
+            <NavLink to="/login" active={pathname === '/login'} label="Login" />
+          )}
         </nav>
       </div>
     </header>

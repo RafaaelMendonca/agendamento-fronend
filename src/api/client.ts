@@ -10,3 +10,20 @@ export const api = axios.create({
     'Content-Type': 'application/json',
   },
 })
+
+// Injeta Authorization se existir token salvo pelo AuthContext (localStorage).
+api.interceptors.request.use((config) => {
+  const saved = localStorage.getItem('navalha.auth')
+  if (saved) {
+    try {
+      const { token } = JSON.parse(saved)
+      if (token) {
+        config.headers = config.headers ?? {}
+        config.headers.Authorization = `Bearer ${token}`
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+  return config
+})
