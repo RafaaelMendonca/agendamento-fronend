@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { login, signup, type AuthPayload, type SignupPayload } from '../api/auth'
-import { useMutation } from '@tanstack/react-query'
+import { fetchMe, type MeResponse } from '../api/me'
+import { useMutation, useQuery } from '@tanstack/react-query'
 
 type AuthState = {
   token: string | null
@@ -36,7 +37,24 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const mutation = useMutation({
     mutationFn: login,
     onSuccess: (data) => {
-      const next: AuthState = { token: data.token, userId: data.user_id, phone: data.phone, firstName: null, lastName: null }
+      // Preserva nome/sobrenome se já estavam salvos localmente (login não retorna esses campos).
+      const saved = localStorage.getItem(STORAGE_KEY)
+      let persistedNames: { firstName: string | null; lastName: string | null } = { firstName: null, lastName: null }
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved) as Partial<AuthState>
+          persistedNames = { firstName: parsed.firstName ?? null, lastName: parsed.lastName ?? null }
+        } catch {
+          /* ignore */
+        }
+      }
+      const next: AuthState = {
+        token: data.token,
+        userId: data.user_id,
+        phone: data.phone,
+        firstName: persistedNames.firstName,
+        lastName: persistedNames.lastName,
+      }
       setState(next)
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
     },
@@ -63,6 +81,29 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     localStorage.removeItem(STORAGE_KEY)
   }
 
+  const meQuery = useQuery<MeResponse>({
+    queryKey: ['me', state.token],
+    queryFn: () => fetchMe(),
+    enabled: !!state.token,
+    retry: 1,
+  })
+
+  useEffect(() => {
+    if (meQuery.isSuccess && meQuery.data && !meQuery.data.auth_disabled) {
+      const data = meQuery.data
+      setState((prev) => {
+        const next = {
+          ...prev,
+          phone: data.phone ?? prev.phone,
+          firstName: data.first_name ?? prev.firstName,
+          lastName: data.last_name ?? prev.lastName,
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+        return next
+      })
+    }
+  }, [meQuery.isSuccess, meQuery.data])
+
   useEffect(() => {
     if (state.token) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
@@ -75,7 +116,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       loginUser: (payload: AuthPayload) => mutation.mutate(payload),
       signupUser: (payload: SignupPayload) => signupMutation.mutate(payload),
       logout,
-      loading: mutation.isPending || signupMutation.isPending,
+      loading: mutation.isPending || signupMutation.isPending || meQuery.isFetching,
       error:
         mutation.isError || signupMutation.isError
           ? (mutation.error as Error | undefined)?.message ??
