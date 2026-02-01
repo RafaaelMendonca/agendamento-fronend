@@ -1,0 +1,107 @@
+import { useMemo, useState, type FormEvent } from 'react'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { addHours, formatISO } from 'date-fns'
+import { createBooking, getSlots } from '../api/booking'
+import { SlotSelector } from '../components/SlotSelector'
+import { Loader2, CheckCircle } from 'lucide-react'
+
+const professionals = [
+  { id: 'barbeiro-1', name: 'Diego Torres' },
+  { id: 'barbeiro-2', name: 'Mara Souza' },
+  { id: 'barbeiro-3', name: 'Igor Pires' },
+]
+
+export const Booking = () => {
+  const [professionalId, setProfessionalId] = useState(professionals[0].id)
+  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [slotStart, setSlotStart] = useState<string | undefined>()
+  const [customerId, setCustomerId] = useState('')
+  const [notes, setNotes] = useState('')
+  const [success, setSuccess] = useState<string | null>(null)
+
+  const { data: slots, isLoading, refetch, isFetching } = useQuery({
+    queryKey: ['slots', professionalId, date],
+    queryFn: () => getSlots({ professional_id: professionalId, date }),
+  })
+
+  const mutation = useMutation({
+    mutationFn: createBooking,
+    onSuccess: (data) => {
+      setSuccess(`Agendamento criado (${data.state}). ID: ${data.booking_id}`)
+      setSlotStart(undefined)
+      refetch()
+    },
+  })
+
+  const endTime = useMemo(() => (slotStart ? formatISO(addHours(new Date(slotStart), 1)) : undefined), [slotStart])
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    if (!slotStart || !customerId) return
+    mutation.mutate({
+      customer_id: customerId,
+      professional_id: professionalId,
+      start_time: slotStart,
+      end_time: endTime!,
+      notes,
+    })
+  }
+
+  return (
+    <section style={{ padding: '48px 0' }}>
+      <div className="container grid" style={{ gap: 20 }}>
+        <div>
+          <div className="section-title">Agendar horário</div>
+          <div className="section-subtitle">Selecione barbeiro, data e um slot de 1h livre.</div>
+        </div>
+
+        <form className="card" onSubmit={handleSubmit} style={{ display: 'grid', gap: 18 }}>
+          <div className="form-grid">
+            <label>
+              Profissional
+              <select value={professionalId} onChange={(e) => setProfessionalId(e.target.value)}>
+                {professionals.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Data (UTC)
+              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            </label>
+            <label>
+              Cliente / ID
+              <input value={customerId} onChange={(e) => setCustomerId(e.target.value)} placeholder="Nome ou ID do cliente" />
+            </label>
+            <label>
+              Observações
+              <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Ex.: Degradê + barba" />
+            </label>
+          </div>
+
+          <div className="glass">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <div style={{ fontWeight: 700 }}>Horários disponíveis</div>
+              {(isLoading || isFetching) && <Loader2 className="spin" size={18} />}
+            </div>
+            <SlotSelector slots={slots ?? []} selected={slotStart} onSelect={setSlotStart} />
+          </div>
+
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            <button type="submit" className="btn" disabled={mutation.isPending || !slotStart || !customerId}>
+              {mutation.isPending ? 'Agendando...' : 'Agendar'}
+            </button>
+            {mutation.isError && <span style={{ color: '#ff9d9d' }}>Erro ao agendar. Verifique dados.</span>}
+            {success && (
+              <span style={{ color: 'var(--accent-2)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <CheckCircle size={18} /> {success}
+              </span>
+            )}
+          </div>
+        </form>
+      </div>
+    </section>
+  )
+}
