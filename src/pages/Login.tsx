@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 
 export const Login = () => {
   const { loginUser, loading, error, token, phone } = useAuth()
-  const [form, setForm] = useState({ phone: '', password: '' })
+  const [form, setForm] = useState({ phone: '+55', password: '' })
   const navigate = useNavigate()
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -33,12 +33,20 @@ export const Login = () => {
         <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 12 }}>
           <label>
             Telefone
-            <input
-              value={form.phone}
-              onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-              required
-              placeholder="Digite seu telefone"
-            />
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <PhoneCall size={18} color="var(--muted)" />
+              <input
+                value={form.phone}
+                onChange={(e) => {
+                  const onlyDigits = e.target.value.replace(/[^\d]/g, '')
+                  const withPrefix = onlyDigits.startsWith('55') ? `+${onlyDigits}` : `+55${onlyDigits.replace(/^55/, '')}`
+                  setForm((p) => ({ ...p, phone: withPrefix }))
+                }}
+                required
+                placeholder="+55 (11) 98888-7777"
+                inputMode="numeric"
+              />
+            </div>
           </label>
           <label>
             Senha
