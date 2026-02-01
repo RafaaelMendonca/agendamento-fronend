@@ -7,10 +7,10 @@ export const Hero = () => (
     <div className="container hero-grid">
       <div className="hero-card card">
         <div className="eyebrow">Barbearia • Agenda inteligente</div>
-        <h1 className="headline">Cortes pontuais, agenda sem atrito.</h1>
+        <h1 className="headline">Seu horário na barbearia, sem espera.</h1>
         <p style={{ color: 'var(--muted)', maxWidth: 520, lineHeight: 1.6 }}>
-          Gerencie horários, evite conflitos e confirme clientes em segundos. Um front focado em barbearias modernas, pronto
-          para conectar na sua API.
+          Escolha o melhor horário, confirme rápido e chegue só para ser atendido. Agenda online pensada para clientes de
+          barbearias modernas.
         </p>
         <div className="hero-actions">
           <Link to="/agendar" className="btn">
