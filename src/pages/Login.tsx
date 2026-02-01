@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 
 export const Login = () => {
   const { loginUser, loading, error, token, phone } = useAuth()
-  const [form, setForm] = useState({ phone: '+55 ', password: '' })
+  const [form, setForm] = useState({ phone: '+55 (  ) - ', password: '' })
   const navigate = useNavigate()
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -71,14 +71,15 @@ function formatPhone(input: string) {
   const digits = input.replace(/\D/g, '').slice(0, 13) // 2 país + 2 DDD + 9 número
   const withoutCountry = digits.startsWith('55') ? digits.slice(2) : digits
   const ddd = withoutCountry.slice(0, 2)
-  const number = withoutCountry.slice(2)
-  let formatted = '+55 '
-  if (ddd) formatted += `(${ddd}` + (ddd.length === 2 ? ') ' : '')
-  if (number) {
-    const first = number.slice(0, 5)
-    const last = number.slice(5, 9)
-    formatted += first
-    if (last) formatted += `-${last}`
-  }
-  return formatted
+  const number = withoutCountry.slice(2, 11)
+
+  const dddPadded = (ddd + '  ').slice(0, 2)
+  const first = number.slice(0, 5)
+  const last = number.slice(5, 9)
+
+  let formatted = `+55 (${dddPadded}) `
+  formatted += first.padEnd(5, first ? ' ' : ' ')
+  formatted += ' - '
+  formatted += last
+  return formatted.trimEnd()
 }
