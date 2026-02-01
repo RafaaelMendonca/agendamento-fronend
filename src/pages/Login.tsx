@@ -65,6 +65,7 @@ export const Login = () => {
               <PhoneCall size={18} color="var(--muted)" />
               <input
                 ref={inputRef}
+                className="input-lg"
                 value={formatPhone(digits)}
                 onChange={(e) => {
                   const raw = e.target.value.replace(/\D/g, '')
@@ -83,6 +84,7 @@ export const Login = () => {
           <label>
             Senha
             <input
+              className="input-lg"
               type="password"
               value={form.password}
               onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
@@ -90,7 +92,7 @@ export const Login = () => {
               placeholder="Sua senha"
             />
           </label>
-          <button className="btn" type="submit" disabled={loading || !digits} style={{ width: '100%' }}>
+          <button className="btn btn-lg" type="submit" disabled={loading || !digits} style={{ width: '100%' }}>
             {loading ? 'Processando...' : mode === 'login' ? 'Entrar' : 'Criar conta'}
           </button>
           {error && <span style={{ color: '#ff9d9d' }}>{error}</span>}
