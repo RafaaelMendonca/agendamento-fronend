@@ -30,9 +30,9 @@ export const getOccupied = (params: { professional_id: string; start_time: strin
     })
     .then((res) => res.data)
 
+export type Slot = { start_time: string; end_time: string }
+
 export const getSlots = (params: { professional_id: string; date: string }) =>
-  api
-    .get<{ start_time: string; end_time: string }[]>('/booking/slots', { params })
-    .then((res) => res.data)
+  api.get<Slot[]>('/booking/slots', { params }).then((res) => res.data)
 
 export const expirePending = () => api.post<{ expired: number }>('/maintenance/expire').then((res) => res.data)
