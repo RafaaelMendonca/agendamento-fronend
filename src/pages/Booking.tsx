@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { addHours, formatISO } from 'date-fns'
+import { addHours, addDays, formatISO } from 'date-fns'
 import { createBooking, getSlots } from '../api/booking'
 import { SlotSelector } from '../components/SlotSelector'
 import { Loader2, CheckCircle } from 'lucide-react'
@@ -13,13 +13,14 @@ const professionals = [
 
 export const Booking = () => {
   const [professionalId, setProfessionalId] = useState(professionals[0].id)
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
+  // Começamos por amanhã para evitar que o horário atual fique fora da janela (08-12 / 14-19) ou a regra de +30min.
+  const [date, setDate] = useState(() => addDays(new Date(), 1).toISOString().slice(0, 10))
   const [slotStart, setSlotStart] = useState<string | undefined>()
   const [customerId, setCustomerId] = useState('')
   const [notes, setNotes] = useState('')
   const [success, setSuccess] = useState<string | null>(null)
 
-  const { data: slots, isLoading, refetch, isFetching } = useQuery({
+  const { data: slots, isLoading, refetch, isFetching, isError } = useQuery({
     queryKey: ['slots', professionalId, date],
     queryFn: () => getSlots({ professional_id: professionalId, date }),
   })
@@ -82,11 +83,18 @@ export const Booking = () => {
           </div>
 
           <div className="glass">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <div style={{ fontWeight: 700 }}>Horários disponíveis</div>
               {(isLoading || isFetching) && <Loader2 className="spin" size={18} />}
             </div>
-            <SlotSelector slots={slots ?? []} selected={slotStart} onSelect={setSlotStart} />
+            <p style={{ color: 'var(--muted)', marginTop: 0, marginBottom: 12, fontSize: '0.95rem' }}>
+              Grade: 08h–12h e 14h–19h (UTC), apenas horários a partir de +30min do momento atual.
+            </p>
+            {isError ? (
+              <div style={{ color: '#ff9d9d' }}>Erro ao carregar slots. Verifique se a API está rodando.</div>
+            ) : (
+              <SlotSelector slots={slots ?? []} selected={slotStart} onSelect={setSlotStart} />
+            )}
           </div>
 
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
