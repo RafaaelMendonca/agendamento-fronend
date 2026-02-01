@@ -23,6 +23,9 @@ export const createBooking = (body: BookingBody) =>
 export const confirmBooking = (bookingId: string) =>
   api.post<void>(`/booking/${bookingId}/confirm`)
 
+export const cancelBooking = (bookingId: string) =>
+  api.post<void>(`/booking/${bookingId}/cancel`)
+
 export const getOccupied = (params: { professional_id: string; start_time: string; end_time: string }) =>
   api
     .get<Booking[]>('/booking/occupied', {
