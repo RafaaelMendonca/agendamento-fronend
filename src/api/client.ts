@@ -1,6 +1,8 @@
 import axios from 'axios'
 
-const baseURL = import.meta.env.VITE_API_BASE ?? 'http://localhost:7071/api'
+// Em dev usamos proxy do Vite (/api -> http://localhost:7071).
+// Em prod, defina VITE_API_BASE (ex.: https://sua-func.azurewebsites.net/api).
+const baseURL = import.meta.env.VITE_API_BASE ?? '/api'
 
 export const api = axios.create({
   baseURL,

@@ -91,7 +91,9 @@ export const Booking = () => {
               Grade: 08h–12h e 14h–19h (UTC), apenas horários a partir de +30min do momento atual.
             </p>
             {isError ? (
-              <div style={{ color: '#ff9d9d' }}>Erro ao carregar slots. Verifique se a API está rodando.</div>
+              <div style={{ color: '#ff9d9d' }}>
+                Erro ao carregar slots. Verifique se a API está rodando e o CORS está liberado (ou use o dev server com proxy).
+              </div>
             ) : (
               <SlotSelector slots={slots ?? []} selected={slotStart} onSelect={setSlotStart} />
             )}

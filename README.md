@@ -14,7 +14,7 @@ Frontend para o sistema de agendamento de barbearia, conectado à API local (`ht
 - date-fns, lucide-react
 
 ## Variáveis
-- `VITE_API_BASE` (opcional): base da API; default `http://localhost:7071/api`.
+- `VITE_API_BASE` (opcional): base da API; default `/api` (usa proxy do Vite em dev). Em produção, aponte para sua Function App, ex.: `https://minha-func.azurewebsites.net/api`.
 
 ## Scripts
 - `npm run dev` — ambiente de desenvolvimento.
