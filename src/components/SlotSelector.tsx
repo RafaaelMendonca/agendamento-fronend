@@ -15,7 +15,7 @@ type DisplaySlot = {
   available: boolean
 }
 
-const HOURS = [...Array(4).keys()].map((h) => h + 8).concat([...Array(5).keys()].map((h) => h + 14))
+const HOURS = [...Array(4).keys()].map((h) => h + 8).concat([...Array(5).keys()].map((h) => h + 14)) // 08-11 e 14-18
 
 export const SlotSelector = ({ slots, selectedDate, selected, onSelect }: SlotSelectorProps) => {
   const now = new Date()
@@ -64,17 +64,23 @@ function buildAvailableSlots(slots: { start_time: string; end_time: string }[]):
 }
 
 function buildTodaySlots(slots: { start_time: string; end_time: string }[], dateStr: string, now: Date): DisplaySlot[] {
-  const availableHours = new Set(slots.map((s) => parseISO(s.start_time + 'Z').getUTCHours()))
+  const availableHours = new Set<number>()
+  const startKeyByHour = new Map<number, string>()
+  slots.forEach((s) => {
+    const hour = parseISO(s.start_time).getHours()
+    availableHours.add(hour)
+    startKeyByHour.set(hour, s.start_time)
+  })
 
   return HOURS.map((hour) => {
-    const start = new Date(`${dateStr}T${String(hour).padStart(2, '0')}:00:00Z`)
+    const start = new Date(`${dateStr}T${String(hour).padStart(2, '0')}:00:00`)
     const end = addHours(start, 1)
     const past = isBefore(end, now)
     const available = availableHours.has(hour)
     return {
       startLabel: format(start, 'HH:mm'),
       endLabel: format(end, 'HH:mm'),
-      startKey: start.toISOString().replace('Z', ''),
+      startKey: startKeyByHour.get(hour) ?? `${dateStr}T${String(hour).padStart(2, '0')}:00:00`,
       past,
       available,
     }
