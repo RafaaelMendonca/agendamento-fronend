@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { addHours, addDays, formatISO, parseISO } from 'date-fns'
+import { addHours, addDays, formatISO, parseISO, format } from 'date-fns'
 import { createBooking, getSlots } from '../api/booking'
 import { SlotSelector } from '../components/SlotSelector'
 import { Loader2, CheckCircle } from 'lucide-react'
@@ -20,9 +20,11 @@ export const Booking = () => {
   const [notes, setNotes] = useState('')
   const [success, setSuccess] = useState<string | null>(null)
 
+  const dayWithOffset = format(new Date(`${date}T00:00:00`), "yyyy-MM-dd'T'HH:mm:ssxxx")
+
   const { data: slots, isLoading, refetch, isFetching, isError } = useQuery({
-    queryKey: ['slots', professionalId, date],
-    queryFn: () => getSlots({ professional_id: professionalId, date }),
+    queryKey: ['slots', professionalId, dayWithOffset],
+    queryFn: () => getSlots({ professional_id: professionalId, date: dayWithOffset }),
   })
 
   const mutation = useMutation({
@@ -95,7 +97,15 @@ export const Booking = () => {
                 Erro ao carregar slots. Verifique se a API está rodando e o CORS está liberado (ou use o dev server com proxy).
               </div>
             ) : (
-              <SlotSelector slots={slots ?? []} selected={slotStart} onSelect={setSlotStart} />
+              <>
+                <SlotSelector slots={slots ?? []} selected={slotStart} onSelect={setSlotStart} />
+                {!slots?.length && (
+                  <p style={{ color: 'var(--muted)', marginTop: 10 }}>
+                    Nenhum horário disponível. Lembre que horários a &lt; 30min ou bloqueados por pendentes não aparecem.
+                    Confirmações ou a rota <code>/maintenance/expire</code> liberam os slots novamente.
+                  </p>
+                )}
+              </>
             )}
           </div>
 
