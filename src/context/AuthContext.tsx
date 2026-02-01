@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { login, type AuthPayload } from '../api/auth'
+import { login, signup, type AuthPayload } from '../api/auth'
 import { useMutation } from '@tanstack/react-query'
 
 type AuthState = {
@@ -10,6 +10,7 @@ type AuthState = {
 
 type AuthContextValue = AuthState & {
   loginUser: (payload: AuthPayload) => void
+  signupUser: (payload: AuthPayload) => void
   logout: () => void
   loading: boolean
   error: string | null
@@ -38,6 +39,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     },
   })
 
+  const signupMutation = useMutation({
+    mutationFn: signup,
+    onSuccess: (_, variables) => {
+      mutation.mutate(variables)
+    },
+  })
+
   const logout = () => {
     setState({ token: null, userId: null, phone: null })
     localStorage.removeItem(STORAGE_KEY)
@@ -53,11 +61,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     () => ({
       ...state,
       loginUser: (payload: AuthPayload) => mutation.mutate(payload),
+      signupUser: (payload: AuthPayload) => signupMutation.mutate(payload),
       logout,
-      loading: mutation.isPending,
-      error: mutation.isError ? mutation.error?.message ?? 'Erro ao autenticar' : null,
+      loading: mutation.isPending || signupMutation.isPending,
+      error:
+        mutation.isError || signupMutation.isError
+          ? (mutation.error as Error | undefined)?.message ??
+            (signupMutation.error as Error | undefined)?.message ??
+            'Erro ao autenticar'
+          : null,
     }),
-    [state, mutation]
+    [state, mutation, signupMutation]
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

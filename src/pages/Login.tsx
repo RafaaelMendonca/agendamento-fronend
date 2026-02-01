@@ -4,16 +4,21 @@ import { PhoneCall } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 export const Login = () => {
-  const { loginUser, loading, error, token } = useAuth()
+  const { loginUser, signupUser, loading, error, token } = useAuth()
   const [digits, setDigits] = useState('') // apenas números nacionais (sem +55)
   const [form, setForm] = useState({ password: '' })
   const inputRef = useRef<HTMLInputElement | null>(null)
   const navigate = useNavigate()
+  const [mode, setMode] = useState<'login' | 'signup'>('login')
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     const e164 = toE164(digits)
-    loginUser({ phone: e164, password: form.password })
+    if (mode === 'login') {
+      loginUser({ phone: e164, password: form.password })
+    } else {
+      signupUser({ phone: e164, password: form.password })
+    }
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -47,10 +52,10 @@ export const Login = () => {
       <div className="container card" style={{ display: 'grid', gap: 16, maxWidth: 520 }}>
         <div>
           <div className="section-title" style={{ margin: 0 }}>
-            Entrar
+            {mode === 'login' ? 'Entrar' : 'Criar conta'}
           </div>
           <div className="section-subtitle" style={{ margin: 0 }}>
-            Faça login para continuar.
+            {mode === 'login' ? 'Faça login para continuar.' : 'Crie sua conta com telefone e senha.'}
           </div>
         </div>
         <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 12 }}>
@@ -85,10 +90,18 @@ export const Login = () => {
               placeholder="Sua senha"
             />
           </label>
-          <button className="btn" type="submit" disabled={loading} style={{ width: '100%' }}>
-            {loading ? 'Entrando...' : 'Entrar'}
+          <button className="btn" type="submit" disabled={loading || !digits} style={{ width: '100%' }}>
+            {loading ? 'Processando...' : mode === 'login' ? 'Entrar' : 'Criar conta'}
           </button>
           {error && <span style={{ color: '#ff9d9d' }}>{error}</span>}
+          <button
+            type="button"
+            className="btn btn-secondary"
+            style={{ width: '100%' }}
+            onClick={() => setMode((m) => (m === 'login' ? 'signup' : 'login'))}
+          >
+            {mode === 'login' ? 'Não tem conta? Cadastre-se' : 'Já tem conta? Entrar'}
+          </button>
         </form>
       </div>
     </section>
