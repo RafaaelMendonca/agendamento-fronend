@@ -5,12 +5,13 @@ import { useNavigate } from 'react-router-dom'
 
 export const Login = () => {
   const { loginUser, loading, error, token, phone } = useAuth()
-  const [form, setForm] = useState({ phone: '+55 (  ) - ', password: '' })
+  const [form, setForm] = useState({ phone: '+55 (__) _____-____', password: '' })
   const navigate = useNavigate()
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    loginUser(form)
+    const e164 = toE164(form.phone)
+    loginUser({ phone: e164, password: form.password })
   }
 
   useEffect(() => {
@@ -42,8 +43,9 @@ export const Login = () => {
                   setForm((p) => ({ ...p, phone: formatted }))
                 }}
                 required
-                placeholder="+55 (11) 98888-7777"
+                placeholder="+55 (__) _____-____"
                 inputMode="numeric"
+                style={{ fontFamily: 'monospace' }}
               />
             </div>
           </label>
@@ -70,16 +72,17 @@ export const Login = () => {
 function formatPhone(input: string) {
   const digits = input.replace(/\D/g, '').slice(0, 13) // 2 país + 2 DDD + 9 número
   const withoutCountry = digits.startsWith('55') ? digits.slice(2) : digits
-  const ddd = withoutCountry.slice(0, 2)
-  const number = withoutCountry.slice(2, 11)
+  const ddd = (withoutCountry + '  ').slice(0, 2)
+  const number = (withoutCountry.slice(2) + '_________').slice(0, 9)
 
-  const dddPadded = (ddd + '  ').slice(0, 2)
   const first = number.slice(0, 5)
   const last = number.slice(5, 9)
 
-  let formatted = `+55 (${dddPadded}) `
-  formatted += first.padEnd(5, first ? ' ' : ' ')
-  formatted += ' - '
-  formatted += last
-  return formatted.trimEnd()
+  return `+55 (${ddd}) ${first}-${last}`
+}
+
+function toE164(masked: string) {
+  const digits = masked.replace(/\D/g, '').slice(-11) // keep last 11 after country
+  const withCountry = digits.startsWith('55') ? digits : `55${digits}`
+  return `+${withCountry}`
 }
