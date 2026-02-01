@@ -28,7 +28,7 @@ export const Booking = () => {
   const mutation = useMutation({
     mutationFn: createBooking,
     onSuccess: (data) => {
-      setSuccess(`Agendamento criado (${data.state}). ID: ${data.booking_id}`)
+      setSuccess('Agendamento criado e aguardando confirmação.')
       setSlotStart(undefined)
       refetch()
       const payload = {
