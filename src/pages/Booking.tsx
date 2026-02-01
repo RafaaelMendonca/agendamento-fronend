@@ -19,7 +19,7 @@ export const Booking = () => {
   const [customerId, setCustomerId] = useState('')
   const [notes, setNotes] = useState('')
   const [success, setSuccess] = useState<string | null>(null)
-  const [lastPing, setLastPing] = useState<{ ok: boolean; at: Date } | null>(null)
+  const [, setLastPing] = useState<{ ok: boolean; at: Date } | null>(null)
 
   const { data: slots, isLoading, refetch, isFetching, isError, error, isSuccess } = useQuery<Slot[]>({
     queryKey: ['slots', professionalId, date],
@@ -108,28 +108,6 @@ export const Booking = () => {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <div style={{ fontWeight: 700 }}>Horários disponíveis</div>
               {(isLoading || isFetching) && <Loader2 className="spin" size={18} />}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8, color: 'var(--muted)', fontSize: '0.9rem' }}>
-              <span
-                style={{
-                  width: 10,
-                  height: 10,
-                  borderRadius: '50%',
-                  display: 'inline-block',
-                  background: lastPing?.ok ? '#6fb08f' : 'rgba(255,115,115,0.8)',
-                  boxShadow: `0 0 0 6px ${lastPing?.ok ? 'rgba(111,176,143,0.2)' : 'rgba(255,115,115,0.2)'}`,
-                }}
-              />
-              <span>
-                {lastPing
-                  ? lastPing.ok
-                    ? `Online • atualizado ${lastPing.at.toLocaleTimeString()}`
-                    : `Sem resposta • última tentativa ${lastPing.at.toLocaleTimeString()}`
-                  : 'Aguardando primeira resposta...'}
-              </span>
-              <button className="btn btn-secondary" type="button" onClick={() => refetch()} style={{ padding: '6px 10px' }}>
-                Verificar agora
-              </button>
             </div>
             <p style={{ color: 'var(--muted)', marginTop: 0, marginBottom: 12, fontSize: '0.95rem' }}>
               Grade: 08h–12h e 14h–19h (UTC), apenas horários a partir de +30min do momento atual.
