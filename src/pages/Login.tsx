@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 
 export const Login = () => {
   const { loginUser, loading, error, token, phone } = useAuth()
-  const [form, setForm] = useState({ phone: '+55', password: '' })
+  const [form, setForm] = useState({ phone: '', password: '' })
   const navigate = useNavigate()
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -27,36 +27,30 @@ export const Login = () => {
             Entrar
           </div>
           <div className="section-subtitle" style={{ margin: 0 }}>
-            Faça login para que a sessão permaneça ativa. O token fica salvo no dispositivo.
+            Faça login para continuar.
           </div>
         </div>
         <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 12 }}>
           <label>
-            Telefone (E.164)
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <PhoneCall size={18} color="var(--muted)" />
-              <input
-                value={form.phone}
-                onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-                required
-                placeholder="+5511999990000"
-              />
-            </div>
+            Telefone
+            <input
+              value={form.phone}
+              onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+              required
+              placeholder="Digite seu telefone"
+            />
           </label>
           <label>
             Senha
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <Lock size={18} color="var(--muted)" />
-              <input
-                type="password"
-                value={form.password}
-                onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
-                required
-                placeholder="••••••"
-              />
-            </div>
+            <input
+              type="password"
+              value={form.password}
+              onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
+              required
+              placeholder="Sua senha"
+            />
           </label>
-          <button className="btn" type="submit" disabled={loading}>
+          <button className="btn" type="submit" disabled={loading} style={{ width: '100%' }}>
             {loading ? 'Entrando...' : 'Entrar'}
           </button>
           {error && <span style={{ color: '#ff9d9d' }}>{error}</span>}
