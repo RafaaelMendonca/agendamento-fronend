@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { addHours, addDays, formatISO, parseISO } from 'date-fns'
+import { addHours, addDays } from 'date-fns'
 import { createBooking, getSlots } from '../api/booking'
 import { SlotSelector } from '../components/SlotSelector'
 import { Loader2, CheckCircle } from 'lucide-react'
@@ -20,7 +20,7 @@ export const Booking = () => {
   const [notes, setNotes] = useState('')
   const [success, setSuccess] = useState<string | null>(null)
 
-  const { data: slots, isLoading, refetch, isFetching, isError } = useQuery({
+  const { data: slots, isLoading, refetch, isFetching, isError, error } = useQuery({
     queryKey: ['slots', professionalId, date],
     queryFn: () => getSlots({ professional_id: professionalId, date }),
   })
@@ -34,10 +34,12 @@ export const Booking = () => {
     },
   })
 
-  const endTime = useMemo(
-    () => (slotStart ? formatISO(addHours(parseISO(slotStart), 1)).split('.')[0] : undefined),
-    [slotStart]
-  )
+  const endTime = useMemo(() => {
+    if (!slotStart) return undefined
+    // slotStart vem sem timezone; tratamos como UTC para manter alinhado ao backend (naive UTC)
+    const utcEnd = addHours(new Date(`${slotStart}Z`), 1).toISOString().replace('Z', '')
+    return utcEnd
+  }, [slotStart])
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -96,6 +98,9 @@ export const Booking = () => {
             {isError ? (
               <div style={{ color: '#ff9d9d' }}>
                 Erro ao carregar slots. Verifique se a API está rodando e o CORS está liberado (ou use o dev server com proxy).
+                {error instanceof Error && (
+                  <div style={{ color: 'var(--muted)', marginTop: 6, fontSize: '0.9rem' }}>{error.message}</div>
+                )}
               </div>
             ) : (
               <>
@@ -114,7 +119,14 @@ export const Booking = () => {
             <button type="submit" className="btn" disabled={mutation.isPending || !slotStart || !customerId}>
               {mutation.isPending ? 'Agendando...' : 'Agendar'}
             </button>
-            {mutation.isError && <span style={{ color: '#ff9d9d' }}>Erro ao agendar. Verifique dados.</span>}
+            {mutation.isError && (
+              <span style={{ color: '#ff9d9d' }}>
+                Erro ao agendar. Verifique dados.
+                {mutation.error instanceof Error && (
+                  <span style={{ color: 'var(--muted)', marginLeft: 6 }}>{mutation.error.message}</span>
+                )}
+              </span>
+            )}
             {success && (
               <span style={{ color: 'var(--accent-2)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                 <CheckCircle size={18} /> {success}
