@@ -26,24 +26,26 @@ export const Hero = () => (
           <HeroChip icon={<ShieldHalf size={18} />} text="Pronto para produção" />
         </div>
       </div>
-      <div className="card glass" style={{ display: 'grid', gap: 16 }}>
-        <div className="pill">Quadro do dia</div>
-        <TimelineItem name="Horário reservado" time="08:00 - 09:00" status="confirmado" />
-        <TimelineItem name="Pendente de confirmação" time="09:00 - 10:00" status="aguardando_confirmacao" />
-        <TimelineItem name="Horário reservado" time="11:00 - 12:00" status="confirmado" />
-        <div
-          style={{
-            height: 120,
-            borderRadius: 14,
-            border: '1px dashed var(--border)',
-            display: 'grid',
-            placeItems: 'center',
-            color: 'var(--muted)',
-            fontWeight: 600,
-          }}
-        >
-          Espaço reservado para inserir sua foto / logo
+      <div
+        className="card glass"
+        style={{
+          display: 'grid',
+          gap: 16,
+          alignContent: 'center',
+          minHeight: 280,
+          borderStyle: 'dashed',
+          borderColor: 'var(--border)',
+          textAlign: 'center',
+          color: 'var(--muted)',
+        }}
+      >
+        <div className="section-title" style={{ margin: 0, fontSize: '1.4rem' }}>
+          Espaço reservado para sua marca
         </div>
+        <div>Adicione seu logo ou foto destaque da barbearia</div>
+        <Link to="/agendar" className="btn btn-secondary" style={{ justifySelf: 'center' }}>
+          Começar a agendar
+        </Link>
       </div>
     </div>
   </section>
@@ -56,14 +58,4 @@ const HeroChip = ({ icon, text }: { icon: ReactNode; text: string }) => (
   </div>
 )
 
-const TimelineItem = ({ name, time, status }: { name: string; time: string; status: string }) => (
-  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px', borderRadius: 12, background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border)' }}>
-    <div>
-      <div style={{ fontWeight: 700 }}>{name}</div>
-      <div style={{ color: 'var(--muted)' }}>{time}</div>
-    </div>
-    <span className={`status-chip ${status === 'confirmado' ? 'status-confirmed' : 'status-pending'}`}>
-      {status === 'confirmado' ? 'Confirmado' : 'Aguardando'}
-    </span>
-  </div>
-)
+const TimelineItem = () => null
